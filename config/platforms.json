@@ -1,0 +1,134 @@
+{
+  "Original": {
+    "w": 0,
+    "h": 0,
+    "max": 0,
+    "max_mb": 0,
+    "fps_max": 0,
+    "caption_limit": 0,
+    "bold": "**",
+    "hashtags": "",
+    "safe_top": 0,
+    "safe_bottom": 0,
+    "safe_side": 24,
+    "icon": "original.png",
+    "variants": [
+      { "label": "Source", "w": 0, "h": 0, "max": 0, "safe_top": 0, "safe_bottom": 0 }
+    ]
+  },
+  "Telegram": {
+    "w": 1280,
+    "h": 720,
+    "max": 0,
+    "max_mb": 50,
+    "fps_max": 60,
+    "caption_limit": 1024,
+    "bold": "**",
+    "hashtags": "#video #preview",
+    "safe_top": 24,
+    "safe_bottom": 24,
+    "safe_side": 24,
+    "icon": "telegram.png",
+    "variants": [
+      { "label": "Landscape 16:9", "w": 1280, "h": 720, "max": 0, "safe_top": 24, "safe_bottom": 24 },
+      { "label": "Story 9:16", "w": 1080, "h": 1920, "max": 60, "safe_top": 180, "safe_bottom": 220 },
+      { "label": "Square 1:1", "w": 1080, "h": 1080, "max": 0, "safe_top": 36, "safe_bottom": 36 }
+    ]
+  },
+  "WhatsApp": {
+    "w": 1280,
+    "h": 720,
+    "max": 90,
+    "max_mb": 16,
+    "fps_max": 30,
+    "caption_limit": 1024,
+    "bold": "*",
+    "hashtags": "",
+    "safe_top": 24,
+    "safe_bottom": 24,
+    "safe_side": 24,
+    "icon": "whatsapp.png",
+    "variants": [
+      { "label": "Chat 16:9", "w": 1280, "h": 720, "max": 90, "safe_top": 24, "safe_bottom": 24 },
+      { "label": "Status 9:16", "w": 1080, "h": 1920, "max": 60, "safe_top": 180, "safe_bottom": 240 },
+      { "label": "Square 1:1", "w": 1080, "h": 1080, "max": 90, "safe_top": 36, "safe_bottom": 36 }
+    ]
+  },
+  "Instagram": {
+    "w": 1080,
+    "h": 1350,
+    "max": 90,
+    "max_mb": 100,
+    "fps_max": 60,
+    "caption_limit": 2200,
+    "bold": "",
+    "hashtags": "#reels #video #preview #framecraft",
+    "safe_top": 80,
+    "safe_bottom": 120,
+    "safe_side": 40,
+    "icon": "instagram.png",
+    "variants": [
+      { "label": "Feed 4:5", "w": 1080, "h": 1350, "max": 90, "safe_top": 60, "safe_bottom": 80 },
+      { "label": "Reel / Story 9:16", "w": 1080, "h": 1920, "max": 90, "safe_top": 220, "safe_bottom": 320 },
+      { "label": "Landscape 16:9", "w": 1080, "h": 608, "max": 90, "safe_top": 24, "safe_bottom": 24 },
+      { "label": "Square 1:1", "w": 1080, "h": 1080, "max": 90, "safe_top": 40, "safe_bottom": 40 }
+    ]
+  },
+  "Facebook": {
+    "w": 1280,
+    "h": 720,
+    "max": 0,
+    "max_mb": 100,
+    "fps_max": 60,
+    "caption_limit": 63206,
+    "bold": "",
+    "hashtags": "#video #preview #cinema",
+    "safe_top": 24,
+    "safe_bottom": 24,
+    "safe_side": 24,
+    "icon": "facebook.png",
+    "variants": [
+      { "label": "Landscape 16:9", "w": 1280, "h": 720, "max": 0, "safe_top": 24, "safe_bottom": 24 },
+      { "label": "Feed 4:5", "w": 1080, "h": 1350, "max": 0, "safe_top": 40, "safe_bottom": 60 },
+      { "label": "Reel 9:16", "w": 1080, "h": 1920, "max": 90, "safe_top": 220, "safe_bottom": 320 },
+      { "label": "Square 1:1", "w": 1080, "h": 1080, "max": 0, "safe_top": 36, "safe_bottom": 36 }
+    ]
+  },
+  "X": {
+    "w": 1280,
+    "h": 720,
+    "max": 140,
+    "max_mb": 512,
+    "fps_max": 60,
+    "caption_limit": 280,
+    "bold": "",
+    "hashtags": "#video #preview",
+    "safe_top": 24,
+    "safe_bottom": 24,
+    "safe_side": 24,
+    "icon": "x.png",
+    "variants": [
+      { "label": "Landscape 16:9", "w": 1280, "h": 720, "max": 140, "safe_top": 24, "safe_bottom": 24 },
+      { "label": "Square 1:1", "w": 720, "h": 720, "max": 140, "safe_top": 24, "safe_bottom": 24 },
+      { "label": "Vertical 9:16", "w": 720, "h": 1280, "max": 140, "safe_top": 120, "safe_bottom": 160 }
+    ]
+  },
+  "YouTube": {
+    "w": 1920,
+    "h": 1080,
+    "max": 0,
+    "max_mb": 0,
+    "fps_max": 60,
+    "caption_limit": 5000,
+    "bold": "*",
+    "hashtags": "#video #preview #cinema",
+    "safe_top": 36,
+    "safe_bottom": 36,
+    "safe_side": 36,
+    "icon": "youtube.png",
+    "variants": [
+      { "label": "Video 16:9", "w": 1920, "h": 1080, "max": 0, "safe_top": 36, "safe_bottom": 36 },
+      { "label": "Short 9:16", "w": 1080, "h": 1920, "max": 60, "safe_top": 220, "safe_bottom": 380 }
+    ]
+  }
+}

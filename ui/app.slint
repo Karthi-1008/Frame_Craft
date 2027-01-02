@@ -1,0 +1,1073 @@
+import { LineEdit, ScrollView, Slider, TextEdit, Palette } from "std-widgets.slint";
+
+export struct QueueRow {
+    name: string,
+    status: string,
+    detail: string,
+    kind: int,
+}
+
+component Chip inherits Rectangle {
+    in property <string> label;
+    in property <bool> active: false;
+    in property <bool> accent: false;
+    callback clicked();
+
+    height: 29px;
+    min-width: txt.preferred-width + 20px;
+    border-radius: 7px;
+    border-width: 1px;
+    border-color: active ? (accent ? #f26148 : #2b2421) : #d6c8b2;
+    background: active
+        ? (accent ? (ta.has-hover ? #de4f37 : #f26148) : (ta.has-hover ? #403733 : #2b2421))
+        : (ta.has-hover ? #e1d5c0 : #ede4d4);
+
+    txt := Text {
+        text: root.label;
+        font-size: 12px;
+        font-weight: root.active ? 600 : 500;
+        color: root.active ? #ffffff : #2b2421;
+        horizontal-alignment: center;
+        vertical-alignment: center;
+    }
+
+    ta := TouchArea {
+        mouse-cursor: pointer;
+        clicked => { root.clicked(); }
+    }
+}
+
+component ActionBtn inherits Rectangle {
+    in property <string> label;
+    in property <int> tone: 1; // 0=primary, 1=secondary, 2=danger, 3=ghost
+    in property <bool> enabled: true;
+    in property <length> btn-height: 32px;
+    callback clicked();
+
+    height: root.btn-height;
+    min-width: txt.preferred-width + 24px;
+    border-radius: 8px;
+    border-width: 1px;
+    border-color: !enabled ? #d6c8b2
+        : tone == 0 ? #f26148
+        : tone == 2 ? #b91c1c
+        : tone == 3 ? #d6c8b2
+        : #bfad92;
+    background: !enabled ? #e4ddd1
+        : tone == 0 ? (ta.has-hover ? #de4f37 : #f26148)
+        : tone == 2 ? (ta.has-hover ? #991b1b : #dc2626)
+        : tone == 3 ? (ta.has-hover ? #ede4d4 : #fffdf8)
+        : (ta.has-hover ? #e1d5c0 : #ede4d4);
+
+    txt := Text {
+        text: root.label;
+        font-size: root.btn-height >= 36px ? 13px : 12px;
+        font-weight: root.btn-height >= 36px ? 700 : 600;
+        color: !root.enabled ? #948a80
+            : (root.tone == 0 || root.tone == 2) ? #ffffff
+            : root.tone == 3 ? #6e635b
+            : #2b2421;
+        horizontal-alignment: center;
+        vertical-alignment: center;
+    }
+
+    ta := TouchArea {
+        enabled: root.enabled;
+        mouse-cursor: root.enabled ? pointer : default;
+        clicked => { root.clicked(); }
+    }
+}
+
+component TogglePill inherits Rectangle {
+    in property <string> label;
+    in-out property <bool> checked: false;
+    callback toggled(bool);
+
+    height: 26px;
+    width: row.preferred-width;
+    background: transparent;
+
+    row := HorizontalLayout {
+        spacing: 7px;
+        alignment: start;
+
+        Rectangle {
+            width: 34px;
+            height: 18px;
+            y: (parent.height - self.height) / 2;
+            border-radius: 9px;
+            background: root.checked ? #f26148 : #bfad92;
+            animate background { duration: 120ms; }
+
+            Rectangle {
+                width: 14px;
+                height: 14px;
+                y: 2px;
+                x: root.checked ? 18px : 2px;
+                border-radius: 7px;
+                background: #ffffff;
+                animate x { duration: 120ms; }
+            }
+        }
+
+        Text {
+            text: root.label;
+            font-size: 12px;
+            font-weight: root.checked ? 600 : 400;
+            color: #2b2421;
+            vertical-alignment: center;
+        }
+    }
+
+    TouchArea {
+        mouse-cursor: pointer;
+        clicked => {
+            root.checked = !root.checked;
+            root.toggled(root.checked);
+        }
+    }
+}
+
+component PlatChip inherits Rectangle {
+    in property <string> label;
+    in property <image> icon;
+    in property <bool> active: false;
+    callback clicked();
+
+    height: 32px;
+    width: row.preferred-width;
+    border-radius: 8px;
+    border-width: 1px;
+    border-color: active ? #2b2421 : #d6c8b2;
+    background: active
+        ? (ta.has-hover ? #403733 : #2b2421)
+        : (ta.has-hover ? #e1d5c0 : #ede4d4);
+
+    row := HorizontalLayout {
+        padding-left: 11px;
+        padding-right: 13px;
+        spacing: 7px;
+        alignment: center;
+
+        Image {
+            source: root.icon;
+            width: 16px;
+            height: 16px;
+            y: (parent.height - self.height) / 2;
+            image-fit: contain;
+        }
+
+        Text {
+            text: root.label;
+            font-size: 12px;
+            font-weight: root.active ? 600 : 500;
+            color: root.active ? #ffffff : #2b2421;
+            vertical-alignment: center;
+        }
+    }
+
+    ta := TouchArea {
+        mouse-cursor: pointer;
+        clicked => { root.clicked(); }
+    }
+}
+
+component Card inherits Rectangle {
+    border-radius: 12px;
+    border-width: 1px;
+    border-color: #d6c8b2;
+    background: #fffdf8;
+}
+
+export component App inherits Window {
+    title: "Framecraft";
+    icon: @image-url("../assets/ready/icon.png");
+    background: #f2eadb;
+    preferred-width: 1020px;
+    preferred-height: 690px;
+    min-width: 900px;
+    min-height: 580px;
+
+    init => {
+        Palette.color-scheme = ColorScheme.light;
+    }
+
+    in-out property <string> task-name: "Grid sheet";
+    in-out property <string> platform-name: "Original";
+    in-out property <[string]> variant-labels: ["Source"];
+    in-out property <int> variant-index: 0;
+    in-out property <int> active-target-w: 0;
+    in-out property <int> active-target-h: 0;
+    in-out property <int> fit-mode: 0; // 0=BlurFill, 1=SmartCrop, 2=Pad
+
+    in-out property <[string]> template-names: ["Classic", "Warm", "Dark", "Cinematic", "Noir"];
+    in-out property <string> template-name: "Cinematic";
+    in-out property <[string]> frame-row1: ["No frame", "tv", "polaroid", "reel", "phone"];
+    in-out property <[string]> frame-row2: ["neon", "vhs", "cinema", "comic", "lofi"];
+    in-out property <string> frame-name: "No frame";
+
+    in-out property <string> count: "12";
+    in-out property <string> columns: "3";
+    in-out property <string> times: "";
+    in-out property <bool> save-jpg: false;
+    in-out property <float> jpg-quality: 88;
+
+    in-out property <string> start-time: "";
+    in-out property <string> end-time: "";
+    in-out property <string> length-sec: "30";
+    in-out property <int> speed-idx: 1;
+    in-out property <string> target-mb: "";
+    in-out property <bool> faststart: true;
+    in-out property <bool> hdr-to-sdr: false;
+    in-out property <bool> fades: false;
+    in-out property <bool> loudnorm: false;
+    in-out property <bool> stereo-downmix: false;
+    in-out property <bool> mute-audio: false;
+
+    in-out property <int> gif-width: 480;
+    in-out property <int> gif-fps: 12;
+    in-out property <int> gif-dither: 0;
+    in-out property <int> gif-loops: 0;
+    in-out property <bool> gif-boomerang: false;
+
+    in-out property <string> wm-text: "";
+    in-out property <string> wm-logo-path: "";
+    in-out property <string> wm-logo-name: "";
+    in-out property <int> wm-pos: 1; // 0=TL, 1=TR, 2=BL, 3=BR, 4=Center
+    in-out property <float> wm-opacity: 90;
+    in-out property <float> wm-size: 100;
+    in-out property <bool> wm-safe-zone: true;
+    in-out property <bool> platform-badge: false;
+
+    in-out property <bool> export-caption: true;
+    in-out property <bool> export-md: false;
+    in-out property <bool> export-json: false;
+    in-out property <int> caption-limit: 0;
+    in-out property <string> caption-preview: "";
+    in-out property <int> caption-char-count: 0;
+    in-out property <bool> caption-truncated: false;
+
+    in-out property <[QueueRow]> queue-items: [];
+    in-out property <int> queue-count: 0;
+    in-out property <bool> running: false;
+    in-out property <int> done-count: 0;
+    in-out property <int> failed-count: 0;
+    in-out property <float> progress-frac: 0.0;
+    in-out property <bool> has-output: false;
+
+    in-out property <string> status-msg: "Ready — drop videos/folders or click + Videos.";
+    in-out property <string> status-pill: "Ready";
+    in-out property <int> status-kind: 0; // 0=idle, 1=working, 2=ok, 3=err
+
+    // Platform pill spacing fix keeps right margin symmetric
+    callback select-platform(string);
+    callback select-variant(int);
+    callback add-videos();
+    callback add-folder();
+    callback clear-queue();
+    callback remove-item(int);
+    callback pick-logo();
+    callback clear-logo();
+    callback copy-caption();
+    callback open-output();
+    callback start-batch();
+    callback cancel-batch();
+
+    VerticalLayout {
+        spacing: 0px;
+
+        // 1. Top Studio Header Bar
+        Rectangle {
+            height: 58px;
+            background: #e7dcc8;
+
+            HorizontalLayout {
+                padding-left: 18px;
+                padding-right: 18px;
+                spacing: 12px;
+                alignment: start;
+
+                Image {
+                    source: @image-url("../assets/ready/logo_header.png");
+                    width: 143px;
+                    height: 40px;
+                    y: (parent.height - self.height) / 2;
+                    image-fit: contain;
+                }
+
+                Rectangle {
+                    width: 1px;
+                    height: 22px;
+                    y: (parent.height - self.height) / 2;
+                    background: #bfad92;
+                }
+
+                Text {
+                    text: "Offline Video Studio";
+                    font-size: 13px;
+                    font-weight: 500;
+                    color: #6e635b;
+                    vertical-alignment: center;
+                }
+
+                Rectangle { horizontal-stretch: 1; background: transparent; }
+
+                Rectangle {
+                    height: 26px;
+                    width: pill-txt.preferred-width + 20px;
+                    y: (parent.height - self.height) / 2;
+                    border-radius: 13px;
+                    background: root.status-kind == 1 ? #fef0c7
+                        : root.status-kind == 2 ? #d8f8e2
+                        : root.status-kind == 3 ? #fee0e0
+                        : #fffdf8;
+
+                    pill-txt := Text {
+                        text: root.status-pill;
+                        font-size: 11px;
+                        font-weight: 600;
+                        color: root.status-kind == 1 ? #a14c0c
+                            : root.status-kind == 2 ? #14763a
+                            : root.status-kind == 3 ? #b91c1c
+                            : #6e635b;
+                        horizontal-alignment: center;
+                        vertical-alignment: center;
+                    }
+                }
+
+                if root.has-output: ActionBtn {
+                    label: "Open Output";
+                    tone: 1;
+                    btn-height: 30px;
+                    y: (parent.height - self.height) / 2;
+                    clicked => { root.open-output(); }
+                }
+            }
+        }
+        Rectangle { height: 1px; background: #bfad92; }
+
+        // 2. Main Two-Column Workspace
+        HorizontalLayout {
+            vertical-stretch: 1;
+            padding: 14px;
+            spacing: 12px;
+
+            // LEFT COLUMN: Batch Queue & Controls
+            Card {
+                width: 285px;
+
+                VerticalLayout {
+                    padding: 13px;
+                    spacing: 9px;
+
+                    HorizontalLayout {
+                        Text {
+                            text: "Queue (" + root.queue-count + ")";
+                            font-size: 14px;
+                            font-weight: 700;
+                            color: #2b2421;
+                            vertical-alignment: center;
+                        }
+                        Rectangle { horizontal-stretch: 1; background: transparent; }
+                        if root.queue-count > 0 && !root.running: ActionBtn {
+                            label: "Clear";
+                            tone: 3;
+                            btn-height: 24px;
+                            clicked => { root.clear-queue(); }
+                        }
+                    }
+
+                    HorizontalLayout {
+                        spacing: 7px;
+                        ActionBtn {
+                            label: "+ Videos";
+                            tone: 1;
+                            horizontal-stretch: 1;
+                            enabled: !root.running;
+                            clicked => { root.add-videos(); }
+                        }
+                        ActionBtn {
+                            label: "+ Folder";
+                            tone: 1;
+                            horizontal-stretch: 1;
+                            enabled: !root.running;
+                            clicked => { root.add-folder(); }
+                        }
+                    }
+
+                    Rectangle { height: 1px; background: #d6c8b2; }
+
+                    ScrollView {
+                        vertical-stretch: 1;
+
+                        VerticalLayout {
+                            spacing: 6px;
+                            alignment: start;
+
+                            if root.queue-count == 0: Rectangle {
+                                border-radius: 9px;
+                                border-width: 1px;
+                                border-color: #d6c8b2;
+                                background: #f2eadb;
+
+                                VerticalLayout {
+                                    padding: 12px;
+                                    spacing: 4px;
+                                    Text {
+                                        text: "Drop videos or folders here";
+                                        font-size: 12px;
+                                        font-weight: 600;
+                                        color: #2b2421;
+                                    }
+                                    Text {
+                                        text: "Or use + Videos / + Folder above for single or batch processing.";
+                                        font-size: 11px;
+                                        color: #6e635b;
+                                        wrap: word-wrap;
+                                    }
+                                }
+                            }
+
+                            for item[idx] in root.queue-items: Rectangle {
+                                border-radius: 8px;
+                                border-width: 1px;
+                                border-color: #d6c8b2;
+                                background: #f2eadb;
+
+                                VerticalLayout {
+                                    padding: 8px;
+                                    spacing: 3px;
+
+                                    HorizontalLayout {
+                                        spacing: 5px;
+                                        Text {
+                                            text: item.name;
+                                            font-size: 11.5px;
+                                            font-weight: 600;
+                                            color: #2b2421;
+                                            overflow: elide;
+                                            horizontal-stretch: 1;
+                                            vertical-alignment: center;
+                                        }
+                                        Rectangle {
+                                            height: 19px;
+                                            width: st-t.preferred-width + 12px;
+                                            border-radius: 9px;
+                                            background: item.kind == 1 ? #fef0c7
+                                                : item.kind == 2 ? #d8f8e2
+                                                : item.kind == 3 ? #fee0e0
+                                                : #e4ddd1;
+                                            st-t := Text {
+                                                text: item.status;
+                                                font-size: 10px;
+                                                font-weight: 600;
+                                                color: item.kind == 1 ? #a14c0c
+                                                    : item.kind == 2 ? #14763a
+                                                    : item.kind == 3 ? #b91c1c
+                                                    : #6e635b;
+                                                horizontal-alignment: center;
+                                                vertical-alignment: center;
+                                            }
+                                        }
+                                        if !root.running: ActionBtn {
+                                            label: "×";
+                                            tone: 3;
+                                            btn-height: 20px;
+                                            clicked => { root.remove-item(idx); }
+                                        }
+                                    }
+
+                                    if item.detail != "": Text {
+                                        text: item.detail;
+                                        font-size: 10.5px;
+                                        color: item.kind == 3 ? #b91c1c : #6e635b;
+                                        wrap: word-wrap;
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    Rectangle { height: 1px; background: #d6c8b2; }
+
+                    HorizontalLayout {
+                        Text {
+                            text: root.running ? "Processing..." : "Progress";
+                            font-size: 11px;
+                            color: #6e635b;
+                        }
+                        Rectangle { horizontal-stretch: 1; background: transparent; }
+                        Text {
+                            text: (root.done-count + root.failed-count) + " / " + root.queue-count;
+                            font-size: 11px;
+                            font-weight: 600;
+                            color: #2b2421;
+                        }
+                    }
+
+                    Rectangle {
+                        height: 9px;
+                        border-radius: 4px;
+                        border-width: 1px;
+                        border-color: #d6c8b2;
+                        background: #ede4d4;
+                        clip: true;
+
+                        Rectangle {
+                            x: 0px;
+                            y: 0px;
+                            height: parent.height;
+                            width: parent.width * root.progress-frac;
+                            border-radius: 4px;
+                            background: #f26148;
+                            animate width { duration: 150ms; }
+                        }
+                    }
+
+                    HorizontalLayout {
+                        spacing: 7px;
+                        ActionBtn {
+                            label: root.running ? "Working..." : "Create";
+                            tone: 0;
+                            btn-height: 38px;
+                            horizontal-stretch: 1;
+                            enabled: !root.running && root.queue-count > 0;
+                            clicked => { root.start-batch(); }
+                        }
+                        if root.running: ActionBtn {
+                            label: "Cancel";
+                            tone: 2;
+                            btn-height: 38px;
+                            clicked => { root.cancel-batch(); }
+                        }
+                    }
+                }
+            }
+
+            // RIGHT COLUMN: Scrollable Settings Cards
+            ScrollView {
+                horizontal-stretch: 1;
+
+                VerticalLayout {
+                    spacing: 10px;
+                    padding-right: 6px;
+                    alignment: start;
+
+                    // Task Card
+                    Card {
+                        VerticalLayout {
+                            padding: 13px;
+                            spacing: 8px;
+
+                            Text { text: "Task"; font-size: 13px; font-weight: 700; color: #2b2421; }
+
+                            HorizontalLayout {
+                                spacing: 6px;
+                                alignment: start;
+                                Chip { label: "Grid sheet"; accent: true; active: root.task-name == "Grid sheet"; clicked => { root.task-name = "Grid sheet"; } }
+                                Chip { label: "Screenshots"; accent: true; active: root.task-name == "Screenshots"; clicked => { root.task-name = "Screenshots"; } }
+                                Chip { label: "Sample video"; accent: true; active: root.task-name == "Sample video"; clicked => { root.task-name = "Sample video"; } }
+                                Chip { label: "GIF"; accent: true; active: root.task-name == "GIF"; clicked => { root.task-name = "GIF"; } }
+                                Chip { label: "Metadata"; accent: true; active: root.task-name == "Metadata"; clicked => { root.task-name = "Metadata"; } }
+                            }
+                        }
+                    }
+
+                    // Platform & Orientation Card (Real Icons!)
+                    Card {
+                        VerticalLayout {
+                            padding: 13px;
+                            spacing: 8px;
+
+                            Text { text: "Platform & Orientation"; font-size: 13px; font-weight: 700; color: #2b2421; }
+
+                            HorizontalLayout {
+                                spacing: 6px;
+                                alignment: start;
+                                PlatChip { label: "Original"; icon: @image-url("../assets/ready/brand/original.png"); active: root.platform-name == "Original"; clicked => { root.select-platform("Original"); } }
+                                PlatChip { label: "Telegram"; icon: @image-url("../assets/ready/brand/telegram.png"); active: root.platform-name == "Telegram"; clicked => { root.select-platform("Telegram"); } }
+                                PlatChip { label: "WhatsApp"; icon: @image-url("../assets/ready/brand/whatsapp.png"); active: root.platform-name == "WhatsApp"; clicked => { root.select-platform("WhatsApp"); } }
+                                PlatChip { label: "Instagram"; icon: @image-url("../assets/ready/brand/instagram.png"); active: root.platform-name == "Instagram"; clicked => { root.select-platform("Instagram"); } }
+                            }
+
+                            HorizontalLayout {
+                                spacing: 6px;
+                                alignment: start;
+                                PlatChip { label: "Facebook"; icon: @image-url("../assets/ready/brand/facebook.png"); active: root.platform-name == "Facebook"; clicked => { root.select-platform("Facebook"); } }
+                                PlatChip { label: "X"; icon: @image-url("../assets/ready/brand/x.png"); active: root.platform-name == "X"; clicked => { root.select-platform("X"); } }
+                                PlatChip { label: "YouTube"; icon: @image-url("../assets/ready/brand/youtube.png"); active: root.platform-name == "YouTube"; clicked => { root.select-platform("YouTube"); } }
+                            }
+
+                            HorizontalLayout {
+                                spacing: 6px;
+                                alignment: start;
+                                Text { text: "Format:"; font-size: 12px; color: #6e635b; vertical-alignment: center; }
+                                for vlabel[vidx] in root.variant-labels: Chip {
+                                    label: vlabel;
+                                    active: root.variant-index == vidx;
+                                    clicked => { root.select-variant(vidx); }
+                                }
+                            }
+
+                            if root.task-name != "Metadata" && root.active-target-w > 0: HorizontalLayout {
+                                spacing: 6px;
+                                alignment: start;
+                                Text {
+                                    text: "Fit (" + root.active-target-w + "×" + root.active-target-h + "):";
+                                    font-size: 12px;
+                                    color: #6e635b;
+                                    vertical-alignment: center;
+                                }
+                                Chip { label: "Blur fill"; active: root.fit-mode == 0; clicked => { root.fit-mode = 0; } }
+                                Chip { label: "Smart crop"; active: root.fit-mode == 1; clicked => { root.fit-mode = 1; } }
+                                Chip { label: "Pad bars"; active: root.fit-mode == 2; clicked => { root.fit-mode = 2; } }
+                            }
+                        }
+                    }
+
+                    // Grid Sheet Card
+                    if root.task-name == "Grid sheet": Card {
+                        VerticalLayout {
+                            padding: 13px;
+                            spacing: 9px;
+
+                            Text { text: "Grid Sheet Settings"; font-size: 13px; font-weight: 700; color: #2b2421; }
+
+                            HorizontalLayout {
+                                spacing: 6px;
+                                alignment: start;
+                                Text { text: "Template:"; font-size: 12px; color: #6e635b; vertical-alignment: center; }
+                                for tname in root.template-names: Chip {
+                                    label: tname;
+                                    accent: true;
+                                    active: root.template-name == tname;
+                                    clicked => { root.template-name = tname; }
+                                }
+                            }
+
+                            HorizontalLayout {
+                                spacing: 12px;
+                                alignment: start;
+                                VerticalLayout {
+                                    spacing: 4px;
+                                    width: 120px;
+                                    Text { text: "Shots (1–100)"; font-size: 11px; color: #6e635b; }
+                                    LineEdit { text <=> root.count; height: 30px; }
+                                }
+                                VerticalLayout {
+                                    spacing: 4px;
+                                    width: 120px;
+                                    Text { text: "Columns (1–10)"; font-size: 11px; color: #6e635b; }
+                                    LineEdit { text <=> root.columns; height: 30px; }
+                                }
+                                Rectangle { horizontal-stretch: 1; background: transparent; }
+                                VerticalLayout {
+                                    alignment: end;
+                                    TogglePill {
+                                        label: "Platform badge";
+                                        checked <=> root.platform-badge;
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    // Screenshots Card
+                    if root.task-name == "Screenshots": Card {
+                        VerticalLayout {
+                            padding: 13px;
+                            spacing: 9px;
+
+                            Text { text: "Screenshot Settings"; font-size: 13px; font-weight: 700; color: #2b2421; }
+
+                            HorizontalLayout {
+                                spacing: 10px;
+                                VerticalLayout {
+                                    spacing: 4px;
+                                    width: 110px;
+                                    Text { text: "Count (1–200)"; font-size: 11px; color: #6e635b; }
+                                    LineEdit { text <=> root.count; height: 30px; }
+                                }
+                                VerticalLayout {
+                                    spacing: 4px;
+                                    horizontal-stretch: 1;
+                                    Text { text: "Or exact times (e.g. 00:12:26, 00:15:00)"; font-size: 11px; color: #6e635b; }
+                                    LineEdit { text <=> root.times; placeholder-text: "Leave blank for even spread"; height: 30px; }
+                                }
+                            }
+
+                            HorizontalLayout {
+                                spacing: 14px;
+                                alignment: start;
+                                TogglePill { label: "Save as JPEG"; checked <=> root.save-jpg; }
+                                if root.save-jpg: HorizontalLayout {
+                                    spacing: 8px;
+                                    Text {
+                                        text: "Quality: " + Math.round(root.jpg-quality) + "%";
+                                        font-size: 12px;
+                                        color: #2b2421;
+                                        vertical-alignment: center;
+                                    }
+                                    Slider {
+                                        width: 170px;
+                                        minimum: 40;
+                                        maximum: 100;
+                                        value <=> root.jpg-quality;
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    // Sample Video Card
+                    if root.task-name == "Sample video": Card {
+                        VerticalLayout {
+                            padding: 13px;
+                            spacing: 8px;
+
+                            Text { text: "Sample Video Settings"; font-size: 13px; font-weight: 700; color: #2b2421; }
+
+                            HorizontalLayout {
+                                spacing: 5px;
+                                alignment: start;
+                                Text { text: "Frame:"; font-size: 12px; color: #6e635b; vertical-alignment: center; }
+                                for fname in root.frame-row1: Chip {
+                                    label: fname;
+                                    accent: true;
+                                    active: root.frame-name == fname;
+                                    clicked => { root.frame-name = fname; }
+                                }
+                            }
+                            HorizontalLayout {
+                                spacing: 5px;
+                                alignment: start;
+                                for fname in root.frame-row2: Chip {
+                                    label: fname;
+                                    accent: true;
+                                    active: root.frame-name == fname;
+                                    clicked => { root.frame-name = fname; }
+                                }
+                            }
+
+                            HorizontalLayout {
+                                spacing: 8px;
+                                VerticalLayout {
+                                    spacing: 3px;
+                                    horizontal-stretch: 1;
+                                    Text { text: "Start (blank=auto)"; font-size: 11px; color: #6e635b; }
+                                    LineEdit { text <=> root.start-time; placeholder-text: "00:01:00"; height: 30px; }
+                                }
+                                VerticalLayout {
+                                    spacing: 3px;
+                                    horizontal-stretch: 1;
+                                    Text { text: "End (optional)"; font-size: 11px; color: #6e635b; }
+                                    LineEdit { text <=> root.end-time; placeholder-text: "00:01:30"; height: 30px; }
+                                }
+                                VerticalLayout {
+                                    spacing: 3px;
+                                    width: 90px;
+                                    Text { text: "Length (s)"; font-size: 11px; color: #6e635b; }
+                                    LineEdit { text <=> root.length-sec; height: 30px; }
+                                }
+                                VerticalLayout {
+                                    spacing: 3px;
+                                    width: 90px;
+                                    Text { text: "Max MB"; font-size: 11px; color: #6e635b; }
+                                    LineEdit { text <=> root.target-mb; placeholder-text: "auto"; height: 30px; }
+                                }
+                            }
+
+                            HorizontalLayout {
+                                spacing: 6px;
+                                alignment: start;
+                                Text { text: "Speed:"; font-size: 12px; color: #6e635b; vertical-alignment: center; }
+                                Chip { label: "0.5×"; active: root.speed-idx == 0; clicked => { root.speed-idx = 0; } }
+                                Chip { label: "1×"; active: root.speed-idx == 1; clicked => { root.speed-idx = 1; } }
+                                Chip { label: "1.25×"; active: root.speed-idx == 2; clicked => { root.speed-idx = 2; } }
+                                Chip { label: "1.5×"; active: root.speed-idx == 3; clicked => { root.speed-idx = 3; } }
+                                Chip { label: "2×"; active: root.speed-idx == 4; clicked => { root.speed-idx = 4; } }
+                            }
+
+                            HorizontalLayout {
+                                spacing: 18px;
+                                alignment: start;
+                                TogglePill { label: "Faststart MP4"; checked <=> root.faststart; }
+                                TogglePill { label: "HDR → SDR"; checked <=> root.hdr-to-sdr; }
+                                TogglePill { label: "Fade in/out"; checked <=> root.fades; }
+                            }
+                            HorizontalLayout {
+                                spacing: 18px;
+                                alignment: start;
+                                TogglePill { label: "Loudnorm"; checked <=> root.loudnorm; }
+                                TogglePill { label: "Stereo 2.0"; checked <=> root.stereo-downmix; }
+                                TogglePill { label: "Mute audio"; checked <=> root.mute-audio; }
+                            }
+                        }
+                    }
+
+                    // GIF Card
+                    if root.task-name == "GIF": Card {
+                        VerticalLayout {
+                            padding: 13px;
+                            spacing: 8px;
+
+                            Text { text: "GIF Settings (sharp post-scale watermark)"; font-size: 13px; font-weight: 700; color: #2b2421; }
+
+                            HorizontalLayout {
+                                spacing: 5px;
+                                alignment: start;
+                                Text { text: "Frame:"; font-size: 12px; color: #6e635b; vertical-alignment: center; }
+                                for fname in root.frame-row1: Chip {
+                                    label: fname;
+                                    accent: true;
+                                    active: root.frame-name == fname;
+                                    clicked => { root.frame-name = fname; }
+                                }
+                            }
+                            HorizontalLayout {
+                                spacing: 5px;
+                                alignment: start;
+                                for fname in root.frame-row2: Chip {
+                                    label: fname;
+                                    accent: true;
+                                    active: root.frame-name == fname;
+                                    clicked => { root.frame-name = fname; }
+                                }
+                            }
+
+                            HorizontalLayout {
+                                spacing: 8px;
+                                VerticalLayout {
+                                    spacing: 3px;
+                                    horizontal-stretch: 1;
+                                    Text { text: "Start (blank=auto)"; font-size: 11px; color: #6e635b; }
+                                    LineEdit { text <=> root.start-time; placeholder-text: "00:00:30"; height: 30px; }
+                                }
+                                VerticalLayout {
+                                    spacing: 3px;
+                                    width: 125px;
+                                    Text { text: "Length (max 20s)"; font-size: 11px; color: #6e635b; }
+                                    LineEdit { text <=> root.length-sec; height: 30px; }
+                                }
+                            }
+
+                            HorizontalLayout {
+                                spacing: 6px;
+                                alignment: start;
+                                Text { text: "Width:"; font-size: 12px; color: #6e635b; vertical-alignment: center; }
+                                Chip { label: "320px"; active: root.gif-width == 320; clicked => { root.gif-width = 320; } }
+                                Chip { label: "480px"; active: root.gif-width == 480; clicked => { root.gif-width = 480; } }
+                                Chip { label: "640px"; active: root.gif-width == 640; clicked => { root.gif-width = 640; } }
+                                Chip { label: "720px"; active: root.gif-width == 720; clicked => { root.gif-width = 720; } }
+                                Chip { label: "960px"; active: root.gif-width == 960; clicked => { root.gif-width = 960; } }
+                            }
+
+                            HorizontalLayout {
+                                spacing: 6px;
+                                alignment: start;
+                                Text { text: "FPS:"; font-size: 12px; color: #6e635b; vertical-alignment: center; }
+                                Chip { label: "8"; active: root.gif-fps == 8; clicked => { root.gif-fps = 8; } }
+                                Chip { label: "10"; active: root.gif-fps == 10; clicked => { root.gif-fps = 10; } }
+                                Chip { label: "12"; active: root.gif-fps == 12; clicked => { root.gif-fps = 12; } }
+                                Chip { label: "15"; active: root.gif-fps == 15; clicked => { root.gif-fps = 15; } }
+                                Chip { label: "20"; active: root.gif-fps == 20; clicked => { root.gif-fps = 20; } }
+                                Chip { label: "24"; active: root.gif-fps == 24; clicked => { root.gif-fps = 24; } }
+                            }
+
+                            HorizontalLayout {
+                                spacing: 6px;
+                                alignment: start;
+                                Text { text: "Quality:"; font-size: 12px; color: #6e635b; vertical-alignment: center; }
+                                Chip { label: "Balanced"; active: root.gif-dither == 0; clicked => { root.gif-dither = 0; } }
+                                Chip { label: "Smooth"; active: root.gif-dither == 1; clicked => { root.gif-dither = 1; } }
+                                Chip { label: "Crisp"; active: root.gif-dither == 2; clicked => { root.gif-dither = 2; } }
+                                Rectangle { horizontal-stretch: 1; background: transparent; }
+                                TogglePill { label: "Boomerang"; checked <=> root.gif-boomerang; }
+                            }
+
+                            HorizontalLayout {
+                                spacing: 6px;
+                                alignment: start;
+                                Text { text: "Loop:"; font-size: 12px; color: #6e635b; vertical-alignment: center; }
+                                Chip { label: "Forever"; active: root.gif-loops == 0; clicked => { root.gif-loops = 0; } }
+                                Chip { label: "1×"; active: root.gif-loops == 1; clicked => { root.gif-loops = 1; } }
+                                Chip { label: "2×"; active: root.gif-loops == 2; clicked => { root.gif-loops = 2; } }
+                                Chip { label: "3×"; active: root.gif-loops == 3; clicked => { root.gif-loops = 3; } }
+                            }
+                        }
+                    }
+
+                    // Metadata Card
+                    if root.task-name == "Metadata": Card {
+                        VerticalLayout {
+                            padding: 13px;
+                            spacing: 9px;
+
+                            Text { text: "Metadata & Post Caption Export"; font-size: 13px; font-weight: 700; color: #2b2421; }
+
+                            HorizontalLayout {
+                                spacing: 18px;
+                                alignment: start;
+                                TogglePill { label: "Post caption (.txt)"; checked <=> root.export-caption; }
+                                TogglePill { label: "Markdown (.md)"; checked <=> root.export-md; }
+                                TogglePill { label: "JSON (.json)"; checked <=> root.export-json; }
+                            }
+
+                            if root.caption-limit > 0: Text {
+                                text: root.platform-name + " caption limit: " + root.caption-limit + " characters";
+                                font-size: 11.5px;
+                                color: #6e635b;
+                            }
+                        }
+                    }
+
+                    // Watermark & Custom Logo Card
+                    if root.task-name != "Metadata" && root.task-name != "Grid sheet": Card {
+                        VerticalLayout {
+                            padding: 13px;
+                            spacing: 8px;
+
+                            Text { text: "Watermark & Custom Logo"; font-size: 13px; font-weight: 700; color: #2b2421; }
+
+                            HorizontalLayout {
+                                spacing: 8px;
+                                LineEdit {
+                                    text <=> root.wm-text;
+                                    placeholder-text: "Watermark text (optional, e.g. @channel)";
+                                    horizontal-stretch: 1;
+                                    height: 30px;
+                                }
+                                ActionBtn {
+                                    label: root.wm-logo-path == "" ? "Logo PNG" : "Change Logo";
+                                    tone: 1;
+                                    btn-height: 30px;
+                                    clicked => { root.pick-logo(); }
+                                }
+                                if root.wm-logo-path != "": ActionBtn {
+                                    label: "Clear";
+                                    tone: 3;
+                                    btn-height: 30px;
+                                    clicked => { root.clear-logo(); }
+                                }
+                            }
+
+                            if root.wm-logo-name != "": Text {
+                                text: "Logo: " + root.wm-logo-name;
+                                font-size: 11px;
+                                color: #6e635b;
+                            }
+
+                            HorizontalLayout {
+                                spacing: 5px;
+                                alignment: start;
+                                Text { text: "Position:"; font-size: 12px; color: #6e635b; vertical-alignment: center; }
+                                Chip { label: "Top-L"; active: root.wm-pos == 0; clicked => { root.wm-pos = 0; } }
+                                Chip { label: "Top-R"; active: root.wm-pos == 1; clicked => { root.wm-pos = 1; } }
+                                Chip { label: "Bot-L"; active: root.wm-pos == 2; clicked => { root.wm-pos = 2; } }
+                                Chip { label: "Bot-R"; active: root.wm-pos == 3; clicked => { root.wm-pos = 3; } }
+                                Chip { label: "Center"; active: root.wm-pos == 4; clicked => { root.wm-pos = 4; } }
+                            }
+
+                            HorizontalLayout {
+                                spacing: 14px;
+                                alignment: start;
+                                HorizontalLayout {
+                                    spacing: 6px;
+                                    Text { text: "Opacity " + Math.round(root.wm-opacity) + "%"; font-size: 11.5px; color: #2b2421; vertical-alignment: center; }
+                                    Slider { width: 120px; minimum: 10; maximum: 100; value <=> root.wm-opacity; }
+                                }
+                                HorizontalLayout {
+                                    spacing: 6px;
+                                    Text { text: "Size " + Math.round(root.wm-size) + "%"; font-size: 11.5px; color: #2b2421; vertical-alignment: center; }
+                                    Slider { width: 120px; minimum: 50; maximum: 200; value <=> root.wm-size; }
+                                }
+                                TogglePill { label: "Safe zones"; checked <=> root.wm-safe-zone; }
+                            }
+                        }
+                    }
+
+                    // Live Post Caption Preview Card
+                    if root.caption-preview != "": Card {
+                        VerticalLayout {
+                            padding: 13px;
+                            spacing: 8px;
+
+                            HorizontalLayout {
+                                spacing: 8px;
+                                Text {
+                                    text: root.caption-truncated ? "Post Caption Preview (trimmed)" : "Post Caption Preview";
+                                    font-size: 13px;
+                                    font-weight: 700;
+                                    color: #2b2421;
+                                    vertical-alignment: center;
+                                }
+                                Rectangle { horizontal-stretch: 1; background: transparent; }
+                                Text {
+                                    text: root.caption-char-count + " chars";
+                                    font-size: 11px;
+                                    color: #6e635b;
+                                    vertical-alignment: center;
+                                }
+                                ActionBtn {
+                                    label: "Copy Caption";
+                                    tone: 0;
+                                    btn-height: 28px;
+                                    clicked => { root.copy-caption(); }
+                                }
+                            }
+
+                            TextEdit {
+                                text: root.caption-preview;
+                                read-only: true;
+                                wrap: word-wrap;
+                                height: 150px;
+                                font-size: 12px;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        // 3. Bottom Status Bar
+        Rectangle { height: 1px; background: #bfad92; }
+        Rectangle {
+            height: 34px;
+            background: #e7dcc8;
+
+            HorizontalLayout {
+                padding-left: 18px;
+                padding-right: 18px;
+                spacing: 8px;
+
+                Rectangle {
+                    width: 8px;
+                    height: 8px;
+                    y: (parent.height - self.height) / 2;
+                    border-radius: 4px;
+                    background: root.status-kind == 1 ? #a14c0c
+                        : root.status-kind == 2 ? #14763a
+                        : root.status-kind == 3 ? #b91c1c
+                        : #6e635b;
+                }
+
+                Text {
+                    text: root.status-msg;
+                    font-size: 11.5px;
+                    font-weight: 500;
+                    color: #2b2421;
+                    overflow: elide;
+                    horizontal-stretch: 1;
+                    vertical-alignment: center;
+                }
+
+                Text {
+                    text: "Framecraft v0.2.0 · Rust + Slint + FFmpeg";
+                    font-size: 11px;
+                    color: #6e635b;
+                    vertical-alignment: center;
+                }
+            }
+        }
+    }
+}

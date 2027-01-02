@@ -1,0 +1,62 @@
+{
+  "Classic": {
+    "bg": "0xFFFFFF",
+    "text": "0x1E293B",
+    "muted": "0x64748B",
+    "accent": "0x2563EB",
+    "panel": "0xF1F5F9",
+    "border": "0xCBD5E1",
+    "badge_bg": "0x1E293B",
+    "badge_text": "0xFFFFFF",
+    "style": "classic",
+    "footer": "FRAMECRAFT · CLASSIC SHEET"
+  },
+  "Warm": {
+    "bg": "0xF7F1E5",
+    "text": "0x2F2A28",
+    "muted": "0x78716C",
+    "accent": "0xEA580C",
+    "panel": "0xEDE4D3",
+    "border": "0xD6CBB8",
+    "badge_bg": "0x2F2A28",
+    "badge_text": "0xF7F1E5",
+    "style": "warm",
+    "footer": "FRAMECRAFT · WARM STUDIO SHEET"
+  },
+  "Dark": {
+    "bg": "0x181716",
+    "text": "0xF7F1E5",
+    "muted": "0xA8A29E",
+    "accent": "0xE5E7EB",
+    "panel": "0x23211F",
+    "border": "0x3A3633",
+    "badge_bg": "0x0C0A09",
+    "badge_text": "0xF7F1E5",
+    "style": "dark",
+    "footer": "FRAMECRAFT · DARK SHEET"
+  },
+  "Cinematic": {
+    "bg": "0x0B0F14",
+    "text": "0xF8FAFC",
+    "muted": "0x94A3B8",
+    "accent": "0xFF6F59",
+    "panel": "0x121923",
+    "border": "0x233042",
+    "badge_bg": "0x070A0E",
+    "badge_text": "0xFF6F59",
+    "style": "cinematic",
+    "footer": "FRAMECRAFT · CINEMATIC CONTACT SHEET"
+  },
+  "Noir": {
+    "bg": "0x0A0A0A",
+    "text": "0xF5F5F5",
+    "muted": "0x9CA3AF",
+    "accent": "0xEAB308",
+    "panel": "0x141414",
+    "border": "0x2E2E2E",
+    "badge_bg": "0x000000",
+    "badge_text": "0xF5F5F5",
+    "style": "noir",
+    "footer": "FRAMECRAFT · MONOCHROME NOIR"
+  }
+}
